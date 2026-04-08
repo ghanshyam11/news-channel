@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsHub — Science &amp; Technology</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --accent:   #6c63ff;
+      --accent2:  #00d2c8;
+      --text:     #e8eaf6;
+      --muted:    #8892b0;
+      --border:   #2d3155;
+      --danger:   #ff6b6b;
+      --nav-h:    56px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Top brand bar ─────────────────────────────────────────── */
+    .brand-bar {
+      background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .logo-text p {
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand-date {
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    /* ── Navigation menu ───────────────────────────────────────── */
+    nav {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 69px;
+      z-index: 190;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      align-items: stretch;
+      padding: 0 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-list::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 16px;
+      height: var(--nav-h);
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .nav-link:hover { color: var(--text); }
+
+    .nav-link.active {
+      color: var(--accent2);
+      border-bottom-color: var(--accent2);
+    }
+
+    .nav-link .caret {
+      font-size: .6rem;
+      margin-top: 1px;
+      transition: transform .2s;
+    }
+
+    /* caret rotation handled by JS */
+
+    /* ── Live badge on India tab ───────────────────────────────── */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 59, 59, .15);
+      border: 1px solid rgba(255, 59, 59, .4);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: .58rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      color: #ff4444;
+      text-transform: uppercase;
+      line-height: 1.6;
+      margin-left: 2px;
+    }
+
+    .live-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #ff4444;
+      flex-shrink: 0;
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.7); }
+    }
+
+    /* ── Dropdown ──────────────────────────────────────────────── */
+    /* position:fixed lets the dropdown escape the overflow-x:auto
+       clipping on .nav-list — top/left are set by JS on hover     */
+    .dropdown {
+      display: none;
+      position: fixed;
+      min-width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5);
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      font-size: .85rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      border-left: 3px solid transparent;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface2);
+      color: var(--accent2);
+      border-left-color: var(--accent2);
+    }
+
+    .dropdown-item .dd-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* ── Page frame ────────────────────────────────────────────── */
+    #pageFrame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      display: block;
+      /* height fills viewport below both sticky bars */
+      height: calc(100vh - 69px - var(--nav-h));
+    }
+
+    /* ── Loading overlay ───────────────────────────────────────── */
+    #frameLoader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(15,17,23,.75);
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #frameLoader.show { display: flex; }
+
+    .spinner {
+      width: 44px; height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .brand-bar { padding: 12px 16px; }
+      .brand-date { display: none; }
+      .nav-list { padding: 0 8px; }
+      .nav-link { padding: 0 10px; font-size: .78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BRAND BAR -->
+<div class="brand-bar">
+  <div class="logo" onclick="navigate('home.html', 'Home')">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text">
+      <h1>Apna_NewsHub</h1>
+      <p>Your trusted source for the latest news</p>
+    </div>
+  </div>
+  <div class="brand-right">
+    <span class="brand-date" id="todayDate"></span>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav>
+  <ul class="nav-list">
+
+    <li class="nav-item">
+      <div class="nav-link active" id="nav-Home" onclick="navigate('home.html','Home')">
+        Home
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-India" onclick="navigate('india.html','India')">
+        India
+        <span class="live-badge"><span class="live-dot"></span>Live</span>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-World" onclick="navigate('world.html','World')">
+        World
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('world.html','World')">
+          <span class="dd-icon">🌍</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest World News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('world_2021.html','World')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical World Politics News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-Local" onclick="navigate('local.html','Local')">
+        Local
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-Business" onclick="navigate('business.html','Business')">
+        Business
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('business.html','Business')">
+          <span class="dd-icon">📈</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest Business News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('business_2021.html','Business')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical Business News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-Entertainment" onclick="navigate('entertainment.html','Entertainment')">
+        Entertainment
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('entertainment.html','Entertainment')">
+          <span class="dd-icon">🎬</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest Entertainment News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('entertainment_2021.html','Entertainment')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical Entertainment News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-Sports" onclick="navigate('sports.html','Sports')">
+        Sports
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('sports.html','Sports')">
+          <span class="dd-icon">⚽</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest Sports News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('sports_2021.html','Sports')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical Sports News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Science & Technology with dropdown -->
+    <li class="nav-item">
+      <div class="nav-link" id="nav-SciTech" onclick="navigate('scitech.html','SciTech')">
+        Science &amp; Technology
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('scitech.html','SciTech')">
+          <span class="dd-icon">🔬</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest Science &amp; Tech News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('scitech_2021.html','SciTech')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical Source Science News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <div class="nav-link" id="nav-Health" onclick="navigate('health.html','Health')">
+        Health
+        <span class="caret">&#9660;</span>
+      </div>
+      <div class="dropdown">
+        <div class="dropdown-item" onclick="navigate('health.html','Health')">
+          <span class="dd-icon">🏥</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">Latest Health News</div>
+            <div style="font-size:.75rem;margin-top:2px">Current headlines &amp; articles</div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="navigate('health_2021.html','Health')">
+          <span class="dd-icon">🗂️</span>
+          <div>
+            <div style="font-weight:600;color:var(--text)">2021 Historical Health News</div>
+            <div style="font-size:.75rem;margin-top:2px">Archive — full 2021 dataset dashboard</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+  </ul>
+</nav>
+
+<!-- PAGE CONTENT IFRAME -->
+<iframe id="pageFrame" src="home.html" title="Page content"></iframe>
+
+<!-- LOADING OVERLAY -->
+<div id="frameLoader"><div class="spinner"></div></div>
+
+<script>
+  /* ── Date ───────────────────────────────────────────────────── */
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  /* ── Navigation ─────────────────────────────────────────────── */
+  let _activeNav = 'Home';
+
+  function navigate(page, navKey) {
+    const frame = document.getElementById('pageFrame');
+    const loader = document.getElementById('frameLoader');
+
+    // Close any open dropdown
+    document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+    document.querySelectorAll('.caret').forEach(c => c.style.transform = '');
+
+    // Update active nav highlight
+    document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+    const activeEl = document.getElementById('nav-' + navKey);
+    if (activeEl) activeEl.classList.add('active');
+    _activeNav = navKey;
+
+    // Show loader, load page
+    loader.classList.add('show');
+    frame.src = page;
+  }
+
+  /* ── Hide loader when frame finishes loading ─────────────────── */
+  document.getElementById('pageFrame').addEventListener('load', () => {
+    document.getElementById('frameLoader').classList.remove('show');
+  });
+
+  /* ── Resize frame to fill remaining viewport ─────────────────── */
+  function fitFrame() {
+    const frame = document.getElementById('pageFrame');
+    const usedHeight = document.querySelector('.brand-bar').offsetHeight +
+                       document.querySelector('nav').offsetHeight;
+    frame.style.height = (window.innerHeight - usedHeight) + 'px';
+  }
+
+  window.addEventListener('resize', fitFrame);
+  window.addEventListener('load', fitFrame);
+
+  /* ── Dropdown logic ──────────────────────────────────────────────
+     Uses position:fixed + getBoundingClientRect so the menu
+     escapes the overflow-x:auto clipping on .nav-list            */
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    const dropdown = item.querySelector('.dropdown');
+    if (!dropdown) return;
+
+    const caret = item.querySelector('.caret');
+    let hideTimer;
+
+    function openDropdown() {
+      clearTimeout(hideTimer);
+      const rect = item.getBoundingClientRect();
+      dropdown.style.top  = rect.bottom + 'px';
+      dropdown.style.left = rect.left   + 'px';
+      dropdown.style.display = 'block';
+      if (caret) caret.style.transform = 'rotate(180deg)';
+    }
+
+    function scheduleClose() {
+      hideTimer = setTimeout(function() {
+        dropdown.style.display = 'none';
+        if (caret) caret.style.transform = '';
+      }, 120);
+    }
+
+    item.addEventListener('mouseenter', openDropdown);
+    item.addEventListener('mouseleave', scheduleClose);
+
+    // Keep open while mouse is inside the dropdown itself
+    dropdown.addEventListener('mouseenter', function() { clearTimeout(hideTimer); });
+    dropdown.addEventListener('mouseleave', scheduleClose);
+  });
+</script>
+</body>
+</html>

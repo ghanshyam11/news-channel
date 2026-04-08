@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home — NewsHub</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --accent:   #6c63ff;
+      --accent2:  #00d2c8;
+      --text:     #e8eaf6;
+      --muted:    #8892b0;
+      --border:   #2d3155;
+      --radius:   12px;
+      --shadow:   0 4px 24px rgba(0,0,0,.45);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── Hero ──────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #12102a 0%, #0f1117 60%, #0d1f1f 100%);
+      padding: 64px 40px 56px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 600px 300px at 30% 50%, rgba(108,99,255,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 75% 40%, rgba(0,210,200,.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 20px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .hero h2 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 11px 26px;
+      border-radius: var(--radius);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+
+    .btn-primary:hover { opacity: .87; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,99,255,.4); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Section wrapper ───────────────────────────────────────── */
+    .section { padding: 36px 40px; }
+    .section + .section { border-top: 1px solid var(--border); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    .see-all {
+      font-size: .78rem;
+      color: var(--accent);
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+
+    .see-all:hover { opacity: .7; }
+
+    /* ── Category cards ────────────────────────────────────────── */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .cat-icon { font-size: 2rem; margin-bottom: 8px; }
+
+    .cat-name {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cat-desc {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── Feature strips ────────────────────────────────────────── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .feature-icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .bg-purple { background: rgba(108,99,255,.15); }
+    .bg-teal   { background: rgba(0,210,200,.12); }
+    .bg-orange { background: rgba(255,165,0,.12); }
+    .bg-pink   { background: rgba(255,100,150,.12); }
+    .bg-green  { background: rgba(50,200,100,.12); }
+    .bg-blue   { background: rgba(50,150,255,.12); }
+
+    .feature-body h4 { font-size: .9rem; font-weight: 700; margin-bottom: 5px; }
+    .feature-body p  { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── Stats strip ───────────────────────────────────────────── */
+    .stats-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      gap: 0;
+    }
+
+    .stat-item {
+      flex: 1;
+      text-align: center;
+      padding: 0 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      font-size: .75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-top: 4px;
+    }
+
+    /* ── About / channel info box ──────────────────────────────── */
+    .about-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-box::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      border-radius: 4px 0 0 4px;
+    }
+
+    .about-box h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-box p {
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      font-size: .72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── Ticker ────────────────────────────────────────────────── */
+    .ticker-wrap {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      height: 36px;
+    }
+
+    .ticker-label {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 0 14px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ticker-track {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: ticker 35s linear infinite;
+    }
+
+    .ticker-inner:hover { animation-play-state: paused; }
+
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .ticker-item {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .ticker-item span { color: var(--accent2); font-weight: 600; margin-right: 6px; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      text-align: center;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent); }
+
+    /* ── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 40px 18px 36px; }
+      .section { padding: 24px 16px; }
+      .stats-strip { padding: 20px 16px; gap: 0; flex-wrap: wrap; }
+      .stat-item { min-width: 50%; border-right: none; padding: 10px 0; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .category-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BREAKING NEWS TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">&#9679; Breaking</div>
+  <div class="ticker-track">
+    <div class="ticker-inner" id="ticker">
+      <span class="ticker-item"><span>SCIENCE</span>Researchers demonstrate room-temperature superconductivity in new material</span>
+      <span class="ticker-item"><span>TECH</span>AI model beats human experts in complex protein folding benchmark</span>
+      <span class="ticker-item"><span>HEALTH</span>WHO reports significant progress in malaria vaccine rollout across Africa</span>
+      <span class="ticker-item"><span>SPACE</span>ISRO schedules next lunar mission for 2025 with upgraded lander</span>
+      <span class="ticker-item"><span>INDIA</span>Government launches nationwide digital literacy initiative</span>
+      <span class="ticker-item"><span>WORLD</span>G20 nations agree on framework for AI governance standards</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item"><span>SCIENCE</span>Researchers demonstrate room-temperature superconductivity in new material</span>
+      <span class="ticker-item"><span>TECH</span>AI model beats human experts in complex protein folding benchmark</span>
+      <span class="ticker-item"><span>HEALTH</span>WHO reports significant progress in malaria vaccine rollout across Africa</span>
+      <span class="ticker-item"><span>SPACE</span>ISRO schedules next lunar mission for 2025 with upgraded lander</span>
+      <span class="ticker-item"><span>INDIA</span>Government launches nationwide digital literacy initiative</span>
+      <span class="ticker-item"><span>WORLD</span>G20 nations agree on framework for AI governance standards</span>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">&#128161; Live &amp; Updated Daily</div>
+  <h2>Stay Ahead of Every Story.<br/><span>Your World, Your News.</span></h2>
+  <p>NewsHub brings you trusted, real-time coverage across Science, Technology, India, World Affairs, Business, Sports, Health, and Entertainment — all in one place.</p>
+  <div class="hero-actions">
+    <button class="btn btn-primary" onclick="parent.navigate('scitech_2021.html','SciTech')">
+      &#128202; Explore 2021 Science Archive
+    </button>
+    <button class="btn btn-outline" onclick="parent.navigate('scitech.html','SciTech')">
+      &#128268; Latest Science &amp; Tech
+    </button>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num" id="statArticles">—</div>
+    <div class="stat-label">Articles Archived</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" id="statSources">—</div>
+    <div class="stat-label">Global Sources</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" id="statCategories">—</div>
+    <div class="stat-label">News Categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Coverage</div>
+  </div>
+</div>
+
+<!-- BROWSE CATEGORIES -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="dot"></div> Browse by Category</div>
+  </div>
+  <div class="category-grid">
+    <div class="cat-card" onclick="parent.navigate('home.html','Home')">
+      <div class="cat-icon">&#127968;</div>
+      <div class="cat-name">Home</div>
+      <div class="cat-desc">Dashboard &amp; highlights</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('india.html','India')">
+      <div class="cat-icon">&#127470;&#127475;</div>
+      <div class="cat-name">India</div>
+      <div class="cat-desc">National headlines</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('world.html','World')">
+      <div class="cat-icon">&#127758;</div>
+      <div class="cat-name">World</div>
+      <div class="cat-desc">International affairs</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('local.html','Local')">
+      <div class="cat-icon">&#128205;</div>
+      <div class="cat-name">Local</div>
+      <div class="cat-desc">Your city, your stories</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('business.html','Business')">
+      <div class="cat-icon">&#128200;</div>
+      <div class="cat-name">Business</div>
+      <div class="cat-desc">Markets &amp; economy</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('entertainment.html','Entertainment')">
+      <div class="cat-icon">&#127916;</div>
+      <div class="cat-name">Entertainment</div>
+      <div class="cat-desc">Movies, music &amp; more</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('sports.html','Sports')">
+      <div class="cat-icon">&#9917;</div>
+      <div class="cat-name">Sports</div>
+      <div class="cat-desc">Scores &amp; analysis</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('scitech.html','SciTech')">
+      <div class="cat-icon">&#128300;</div>
+      <div class="cat-name">Science &amp; Tech</div>
+      <div class="cat-desc">Innovation &amp; discovery</div>
+    </div>
+    <div class="cat-card" onclick="parent.navigate('health.html','Health')">
+      <div class="cat-icon">&#128138;</div>
+      <div class="cat-name">Health</div>
+      <div class="cat-desc">Wellness &amp; medicine</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY NEWSHUB -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="dot"></div> Why NewsHub?</div>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-purple">&#128275;</div>
+      <div class="feature-body">
+        <h4>Verified Sources</h4>
+        <p>Every story is sourced from 120+ accredited publishers and wire services worldwide.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-teal">&#9889;</div>
+      <div class="feature-body">
+        <h4>Real-Time Updates</h4>
+        <p>News feeds refresh continuously so you never miss a breaking development.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-orange">&#128202;</div>
+      <div class="feature-body">
+        <h4>Historical Archive</h4>
+        <p>Explore curated datasets going back to 2021, including a full Science &amp; Technology archive.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-pink">&#127760;</div>
+      <div class="feature-body">
+        <h4>Global Coverage</h4>
+        <p>From local neighbourhood news to international geopolitics — all under one roof.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-green">&#128269;</div>
+      <div class="feature-body">
+        <h4>Powerful Search</h4>
+        <p>Filter, sort, and search thousands of articles instantly by keyword, source, or date.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap bg-blue">&#128241;</div>
+      <div class="feature-body">
+        <h4>Mobile Friendly</h4>
+        <p>Responsive design adapts perfectly to phones, tablets, and desktop screens.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT NEWSHUB -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="dot"></div> About NewsHub</div>
+  </div>
+  <div class="about-box">
+    <h3>&#128222; About This Channel</h3>
+    <p>
+      <strong style="color:var(--text)">NewsHub</strong> is an independent, data-driven news aggregation platform built to make quality journalism accessible and searchable.
+      We aggregate articles from over 120 global publishers and present them in a clean, distraction-free interface.
+    </p>
+    <p style="margin-top:10px">
+      Our <strong style="color:var(--accent2)">Science &amp; Technology</strong> section features a special historical archive powered by a curated 2021 dataset of science
+      news from dozens of international sources — ideal for research, trend analysis, and reference.
+      Use the <em>Science &amp; Technology → 2021 Historical Source Science News</em> menu item to explore it.
+    </p>
+    <p style="margin-top:10px">
+      NewsHub is designed for readers who want depth, not noise. Whether you are tracking a breaking story or
+      researching a topic from years ago, our dashboard gives you the tools to find exactly what you need.
+    </p>
+    <div class="tag-list">
+      <span class="tag">Aggregated News</span>
+      <span class="tag">Science Archive</span>
+      <span class="tag">120+ Sources</span>
+      <span class="tag">Search &amp; Filter</span>
+      <span class="tag">Mobile Friendly</span>
+      <span class="tag">India &amp; World</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  &copy; <span id="yr"></span> NewsHub &mdash; Aggregated news from trusted global sources.
+  Content belongs to respective publishers.
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</footer>
+
+<script>
+  // Load real aggregate stats from all available CSVs
+  fetch('/api/summary/stats')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var articles = data.totalArticles;
+      var label = articles >= 1000
+        ? (articles / 1000).toFixed(articles % 1000 === 0 ? 0 : 1) + 'K+'
+        : articles.toLocaleString();
+      document.getElementById('statArticles').textContent   = label;
+      document.getElementById('statSources').textContent    = data.totalSources.toLocaleString();
+      document.getElementById('statCategories').textContent = data.availableCategories;
+    })
+    .catch(function() {
+      document.getElementById('statArticles').textContent   = '—';
+      document.getElementById('statSources').textContent    = '—';
+      document.getElementById('statCategories').textContent = '—';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India News — NewsHub</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --accent:   #ff6b35;
+      --accent2:  #ffd200;
+      --text:     #e8eaf6;
+      --muted:    #8892b0;
+      --border:   #2d3155;
+      --danger:   #ff6b6b;
+      --radius:   12px;
+      --shadow:   0 4px 24px rgba(0,0,0,.45);
+      --sidebar-w: 220px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Live banner ───────────────────────────────────────────────── */
+    .live-banner {
+      background: linear-gradient(135deg, rgba(255,107,53,.18) 0%, rgba(255,210,0,.1) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .78rem;
+      color: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ff4444;
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.5; transform:scale(.8); }
+    }
+
+    .live-banner strong { color: var(--text); }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    .logo { display: flex; align-items: center; gap: 12px; }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #ff6b35, #ffd200);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo h1 {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(90deg, #ff6b35, #ffd200);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo p { font-size: .72rem; color: var(--muted); }
+
+    .header-right { display: flex; align-items: center; gap: 20px; }
+
+    .stat-badge { text-align: center; }
+
+    .stat-badge .num { font-size: 1.3rem; font-weight: 700; color: var(--accent2); }
+
+    .stat-badge .lbl {
+      font-size: .65rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+
+    /* ── Controls bar ──────────────────────────────────────────────── */
+    .controls {
+      padding: 14px 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 42px 10px 42px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text); font-size: .88rem;
+      outline: none; transition: border-color .2s;
+    }
+
+    .search-wrap input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); font-size: 15px; pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute; right: 11px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 13px; display: none; line-height: 1;
+    }
+
+    .search-clear.visible { display: block; }
+    .search-clear:hover { color: var(--danger); }
+
+    select {
+      padding: 9px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text); font-size: .88rem;
+      outline: none; cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 9px 18px; border: none;
+      border-radius: var(--radius);
+      font-size: .84rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, #ff6b35, #ffd200); color: #111; }
+    .btn-primary:hover { opacity: .87; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: var(--surface2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+    .view-toggle { display: flex; gap: 6px; }
+
+    .view-btn {
+      width: 36px; height: 36px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; transition: all .2s;
+    }
+
+    .view-btn.active, .view-btn:hover {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(255,107,53,.1);
+    }
+
+    /* ── Active query pill ─────────────────────────────────────────── */
+    .query-bar {
+      display: none; padding: 8px 32px;
+      background: var(--surface2); border-bottom: 1px solid var(--border);
+      font-size: .78rem; color: var(--muted);
+      align-items: center; gap: 8px; flex-shrink: 0;
+    }
+
+    .query-bar.visible { display: flex; }
+
+    .query-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,107,53,.15);
+      border: 1px solid rgba(255,107,53,.3);
+      color: var(--accent); border-radius: 999px;
+      padding: 2px 9px; font-size: .75rem; font-weight: 600;
+    }
+
+    /* ── Body: sidebar + content ───────────────────────────────────── */
+    .body-wrap {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sidebar-search {
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 7px 10px 7px 30px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text); font-size: .78rem;
+      outline: none; transition: border-color .2s;
+    }
+
+    .sidebar-search input:focus { border-color: var(--accent); }
+
+    .sidebar-search .si {
+      position: absolute; left: 9px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); font-size: 12px; pointer-events: none;
+    }
+
+    .source-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .source-list::-webkit-scrollbar { width: 4px; }
+    .source-list::-webkit-scrollbar-track { background: transparent; }
+    .source-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .source-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background .15s;
+      font-size: .82rem;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .source-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .source-item.active {
+      background: rgba(255,107,53,.12);
+      border-color: rgba(255,107,53,.25);
+      color: var(--accent);
+    }
+
+    .source-favicon {
+      width: 16px; height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+
+    .source-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* All sources option */
+    .source-item.all-sources {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      padding-bottom: 10px;
+      border-radius: 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .source-item.all-sources.active { color: var(--accent); background: rgba(255,107,53,.08); }
+
+    /* ── Main content ───────────────────────────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .result-info { font-size: .78rem; color: var(--muted); margin-bottom: 16px; }
+    .result-info strong { color: var(--text); }
+
+    /* ── Grid / cards ───────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: var(--accent);
+    }
+
+    .card-img {
+      width: 100%; height: 160px;
+      object-fit: cover; background: var(--surface2); display: block;
+    }
+
+    .card-img-placeholder {
+      width: 100%; height: 160px;
+      background: linear-gradient(135deg, var(--surface2) 0%, #1e2235 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; color: var(--border);
+    }
+
+    .card-body {
+      padding: 14px; flex: 1;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+
+    .card-meta {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+
+    .source-tag {
+      font-size: .65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--accent); background: rgba(255,107,53,.12);
+      padding: 2px 7px; border-radius: 4px;
+      white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 120px;
+    }
+
+    .card-date { font-size: .68rem; color: var(--muted); white-space: nowrap; }
+
+    .card-title {
+      font-size: .9rem; font-weight: 600; line-height: 1.4; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .card-desc {
+      font-size: .78rem; color: var(--muted); line-height: 1.5; flex: 1;
+      display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .card-footer {
+      padding: 8px 14px; border-top: 1px solid var(--border);
+      display: flex; gap: 5px; flex-wrap: wrap;
+    }
+
+    .keyword-tag {
+      font-size: .62rem; color: var(--muted);
+      background: var(--surface2); padding: 2px 7px;
+      border-radius: 4px; border: 1px solid var(--border);
+    }
+
+    /* ── List view ─────────────────────────────────────────────────── */
+    .list-view .grid { grid-template-columns: 1fr; }
+    .list-view .card { flex-direction: row; height: 100px; }
+    .list-view .card-img,
+    .list-view .card-img-placeholder { width: 130px; height: 100%; flex-shrink: 0; }
+    .list-view .card-body { padding: 10px; }
+    .list-view .card-desc { -webkit-line-clamp: 2; }
+    .list-view .card-footer { display: none; }
+
+    /* ── Loader ────────────────────────────────────────────────────── */
+    .loader {
+      display: flex; justify-content: center; align-items: center;
+      padding: 80px; grid-column: 1/-1;
+    }
+
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Pagination ────────────────────────────────────────────────── */
+    .pagination {
+      display: flex; justify-content: center;
+      align-items: center; gap: 10px;
+      margin-top: 28px; flex-wrap: wrap;
+    }
+
+    .page-btn {
+      padding: 8px 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--muted);
+      cursor: pointer; font-size: .84rem; font-weight: 600;
+      transition: all .2s;
+    }
+
+    .page-btn:hover {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(255,107,53,.08);
+    }
+
+    .page-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* ── Modal ─────────────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); z-index: 200;
+      backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); max-width: 700px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      position: sticky; top: 0; background: var(--surface);
+      padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 12px;
+    }
+
+    .modal-title { font-size: 1.02rem; font-weight: 700; line-height: 1.4; }
+
+    .modal-close {
+      background: none; border: none; font-size: 20px;
+      color: var(--muted); cursor: pointer; flex-shrink: 0; line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--danger); }
+    .modal-body { padding: 18px 22px; }
+
+    .modal-image {
+      width: 100%; max-height: 240px; object-fit: cover;
+      border-radius: 8px; margin-bottom: 14px;
+    }
+
+    .modal-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .modal-desc { font-size: .88rem; line-height: 1.75; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; gap: 10px; }
+
+    /* ── Empty / Error ─────────────────────────────────────────────── */
+    .empty { text-align: center; padding: 70px 20px; color: var(--muted); grid-column: 1/-1; }
+    .empty-icon { font-size: 2.8rem; margin-bottom: 10px; }
+    .empty h3 { font-size: .95rem; color: var(--text); margin-bottom: 5px; }
+
+    /* ── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      header { padding: 12px 14px; }
+      .controls { padding: 10px 14px; }
+      .sidebar { display: none; }
+      .content { padding: 14px; }
+      .query-bar { padding: 7px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LIVE BANNER -->
+<div class="live-banner">
+  <div class="live-dot"></div>
+  <strong>Live News</strong> &mdash; India top stories powered by NewsData.io
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🇮🇳</div>
+    <div>
+      <h1>India News</h1>
+      <p>Live top stories from India</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="stat-badge">
+      <div class="num" id="statCount">—</div>
+      <div class="lbl">Results</div>
+    </div>
+  </div>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search India news… (Enter or Search)" />
+    <button class="search-clear" id="searchClear" title="Clear">✕</button>
+  </div>
+  <select id="categorySelect">
+    <option value="">All Categories</option>
+    <option value="top">Top Stories</option>
+    <option value="breaking">Breaking</option>
+    <option value="business">Business</option>
+    <option value="entertainment">Entertainment</option>
+    <option value="health">Health</option>
+    <option value="politics">Politics</option>
+    <option value="science">Science</option>
+    <option value="sports">Sports</option>
+    <option value="technology">Technology</option>
+    <option value="world">World</option>
+  </select>
+  <button class="btn btn-primary" id="searchBtn">Search</button>
+  <button class="btn btn-ghost" id="clearBtn">✕ Clear</button>
+  <div class="view-toggle">
+    <button class="view-btn active" id="gridBtn" title="Grid">⊞</button>
+    <button class="view-btn" id="listBtn" title="List">☰</button>
+  </div>
+</div>
+
+<!-- ACTIVE QUERY BAR -->
+<div class="query-bar" id="queryBar">
+  Showing results for: <span class="query-pill" id="queryPill"></span>
+</div>
+
+<!-- BODY: SIDEBAR + CONTENT -->
+<div class="body-wrap">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">News Sources</div>
+      <div class="sidebar-search">
+        <span class="si">🔍</span>
+        <input type="text" id="sourceFilter" placeholder="Filter sources…" />
+      </div>
+    </div>
+    <div class="source-list" id="sourceList"></div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="content" id="mainContent">
+    <div class="result-info" id="resultInfo"></div>
+    <div id="newsContainer" class="grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="modalImage" class="modal-image" style="display:none" alt="" />
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Source list ────────────────────────────────────────────────
+     domain       : passed as ?domainurl= to the API
+     label        : display name in the sidebar                   */
+  var SOURCES = [
+    { domain: 'hindustantimes.com',          label: 'Hindustan Times' },
+    { domain: 'timesofindia.indiatimes.com',             label: 'Times of India' },
+    { domain: 'ndtv.com',                     label: 'NDTV' },
+    { domain: 'thehindu.com',                 label: 'The Hindu' },
+    { domain: 'indianexpress.com',            label: 'Indian Express' },
+    { domain: 'indiatoday.in',                label: 'India Today' },
+    { domain: 'news18.com',                   label: 'News18' },
+    { domain: 'zeenews.india.com',            label: 'Zee News' },
+    { domain: 'livemint.com',                 label: 'Mint' },
+    { domain: 'economictimes.indiatimes.com', label: 'Economic Times' },
+    { domain: 'businessstandard.com',         label: 'Business Standard' },
+    { domain: 'deccanherald.com',             label: 'Deccan Herald' },
+    { domain: 'tribuneindia.com',             label: 'The Tribune' },
+  ];
+
+  /* ── State ─────────────────────────────────────────────────────── */
+  var state = {
+    q:         '',
+    category:  '',
+    domainurl: 'hindustantimes.com',   // default source
+    nextPage:  null,
+    history:   [],
+    viewMode:  'grid',
+  };
+
+  /* ── DOM refs ──────────────────────────────────────────────────── */
+  var $search      = document.getElementById('searchInput');
+  var $searchClear = document.getElementById('searchClear');
+  var $category    = document.getElementById('categorySelect');
+  var $searchBtn   = document.getElementById('searchBtn');
+  var $clearBtn    = document.getElementById('clearBtn');
+  var $gridBtn     = document.getElementById('gridBtn');
+  var $listBtn     = document.getElementById('listBtn');
+  var $container   = document.getElementById('newsContainer');
+  var $pagination  = document.getElementById('pagination');
+  var $info        = document.getElementById('resultInfo');
+  var $overlay     = document.getElementById('modalOverlay');
+  var $queryBar    = document.getElementById('queryBar');
+  var $queryPill   = document.getElementById('queryPill');
+  var $statCount   = document.getElementById('statCount');
+  var $srcList     = document.getElementById('sourceList');
+  var $srcFilter   = document.getElementById('sourceFilter');
+
+  /* ── Build sidebar ─────────────────────────────────────────────── */
+  function buildSidebar() {
+    $srcList.innerHTML = '';
+
+    // "All Sources" option
+    var allItem = document.createElement('div');
+    allItem.className = 'source-item all-sources' + (state.domainurl === '' ? ' active' : '');
+    allItem.dataset.domain = '';
+    allItem.innerHTML = '<span style="font-size:1rem">🌐</span><span class="source-name">All Sources</span>';
+    allItem.addEventListener('click', function() { selectSource(''); });
+    $srcList.appendChild(allItem);
+
+    SOURCES.forEach(function(src) {
+      var item = document.createElement('div');
+      item.className = 'source-item' + (state.domainurl === src.domain ? ' active' : '');
+      item.dataset.domain = src.domain;
+      item.innerHTML =
+        '<img class="source-favicon" src="https://www.google.com/s2/favicons?domain=' + src.domain + '&sz=32" alt="" onerror="this.style.display=\'none\'" />' +
+        '<span class="source-name">' + src.label + '</span>';
+      item.addEventListener('click', function() { selectSource(src.domain); });
+      $srcList.appendChild(item);
+    });
+  }
+
+  function selectSource(domain) {
+    state.domainurl = domain;
+    state.nextPage  = null;
+    state.history   = [];
+    // Update active state
+    document.querySelectorAll('.source-item').forEach(function(el) {
+      el.classList.toggle('active', el.dataset.domain === domain);
+    });
+    fetchNews(null);
+  }
+
+  /* ── Sidebar filter box ────────────────────────────────────────── */
+  $srcFilter.addEventListener('input', function() {
+    var q = $srcFilter.value.toLowerCase();
+    document.querySelectorAll('.source-item:not(.all-sources)').forEach(function(el) {
+      var name = el.querySelector('.source-name').textContent.toLowerCase();
+      el.style.display = name.includes(q) ? '' : 'none';
+    });
+  });
+
+  /* ── Helpers ───────────────────────────────────────────────────── */
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function fmtDate(str) {
+    if (!str) return '';
+    try {
+      return new Date(str).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch(e) { return str; }
+  }
+
+  function showLoader() {
+    $container.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+    $pagination.innerHTML = '';
+    $info.textContent = '';
+    $statCount.textContent = '…';
+  }
+
+  /* ── Fetch ─────────────────────────────────────────────────────── */
+  async function fetchNews(nextPageToken) {
+    showLoader();
+
+    var params = [];
+    if (state.q)         params.push('q='         + encodeURIComponent(state.q));
+    if (state.category)  params.push('category='  + encodeURIComponent(state.category));
+    if (state.domainurl) params.push('domainurl='  + encodeURIComponent(state.domainurl));
+    if (nextPageToken)   params.push('page='       + encodeURIComponent(nextPageToken));
+
+    try {
+      var r = await fetch('/api/india/live' + (params.length ? '?' + params.join('&') : ''));
+      var data = await r.json();
+
+      if (!r.ok || data.status === 'error') {
+        throw new Error(data.message || data.error || 'API error');
+      }
+
+      state.nextPage = data.nextPage || null;
+      renderCards(data.results || []);
+      renderInfo(data);
+      renderPagination(nextPageToken);
+    } catch(e) {
+      $container.innerHTML =
+        '<div class="empty">' +
+          '<div class="empty-icon">⚠️</div>' +
+          '<h3>Could not load news</h3>' +
+          '<p>' + escHtml(e.message) + '</p>' +
+        '</div>';
+      $statCount.textContent = '—';
+    }
+  }
+
+  /* ── Render cards ──────────────────────────────────────────────── */
+  function renderCards(items) {
+    if (!items.length) {
+      $container.innerHTML =
+        '<div class="empty">' +
+          '<div class="empty-icon">🔍</div>' +
+          '<h3>No results found</h3>' +
+          '<p>Try a different search term, category, or source.</p>' +
+        '</div>';
+      return;
+    }
+
+    $container.innerHTML = '';
+    items.forEach(function(item) {
+      var card = document.createElement('div');
+      card.className = 'card';
+
+      var imgHtml = item.image_url
+        ? '<img class="card-img" src="' + escHtml(item.image_url) + '" alt="" loading="lazy" ' +
+          'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' +
+          '<div class="card-img-placeholder" style="display:none">🇮🇳</div>'
+        : '<div class="card-img-placeholder">🇮🇳</div>';
+
+      var cats = (item.category || []).slice(0, 2).map(function(c) {
+        return '<span class="keyword-tag">' + escHtml(c) + '</span>';
+      }).join('');
+
+      card.innerHTML = imgHtml +
+        '<div class="card-body">' +
+          '<div class="card-meta">' +
+            '<span class="source-tag">' + escHtml(item.source_id || item.source_name || '') + '</span>' +
+            '<span class="card-date">' + fmtDate(item.pubDate) + '</span>' +
+          '</div>' +
+          '<div class="card-title">' + escHtml(item.title) + '</div>' +
+          '<div class="card-desc">' + escHtml(item.description || '') + '</div>' +
+        '</div>' +
+        (cats ? '<div class="card-footer">' + cats + '</div>' : '');
+
+      card.addEventListener('click', function() { openModal(item); });
+      $container.appendChild(card);
+    });
+  }
+
+  /* ── Info + pagination ─────────────────────────────────────────── */
+  function renderInfo(data) {
+    var count = (data.results || []).length;
+    $statCount.textContent = count;
+
+    var sourceName = '';
+    if (state.domainurl) {
+      var found = SOURCES.filter(function(s) { return s.domain === state.domainurl; });
+      sourceName = found.length ? found[0].label : state.domainurl;
+    }
+
+    $info.innerHTML =
+      'Showing <strong>' + count + '</strong> articles' +
+      (sourceName ? ' from <strong>' + escHtml(sourceName) + '</strong>' : '') +
+      (state.q ? ' for <strong>' + escHtml(state.q) + '</strong>' : '') +
+      (data.totalResults ? ' &mdash; <strong>' + Number(data.totalResults).toLocaleString() + '</strong> available' : '');
+  }
+
+  function renderPagination(currentToken) {
+    $pagination.innerHTML = '';
+    var hasPrev = state.history.length > 0;
+    var hasNext = !!state.nextPage;
+    if (!hasPrev && !hasNext) return;
+
+    if (hasPrev) {
+      var prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.textContent = '‹ Previous';
+      prevBtn.addEventListener('click', function() {
+        state.history.pop();
+        fetchNews(state.history[state.history.length - 1] || null);
+      });
+      $pagination.appendChild(prevBtn);
+    }
+
+    if (hasNext) {
+      var nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.textContent = 'Next ›';
+      nextBtn.addEventListener('click', function() {
+        state.history.push(currentToken || null);
+        fetchNews(state.nextPage);
+      });
+      $pagination.appendChild(nextBtn);
+    }
+  }
+
+  /* ── Query bar ─────────────────────────────────────────────────── */
+  function updateQueryBar() {
+    if (state.q) {
+      $queryPill.textContent = state.q;
+      $queryBar.classList.add('visible');
+    } else {
+      $queryBar.classList.remove('visible');
+    }
+  }
+
+  /* ── Search ────────────────────────────────────────────────────── */
+  function doSearch() {
+    state.q        = $search.value.trim();
+    state.category = $category.value;
+    state.nextPage = null;
+    state.history  = [];
+    $searchClear.classList.toggle('visible', !!state.q);
+    updateQueryBar();
+    fetchNews(null);
+  }
+
+  $searchBtn.addEventListener('click', doSearch);
+
+  $search.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  $search.addEventListener('input', function() {
+    $searchClear.classList.toggle('visible', !!$search.value);
+  });
+
+  $searchClear.addEventListener('click', function() {
+    $search.value = '';
+    $searchClear.classList.remove('visible');
+    state.q = '';
+    updateQueryBar();
+    doSearch();
+  });
+
+  $category.addEventListener('change', doSearch);
+
+  $clearBtn.addEventListener('click', function() {
+    $search.value   = '';
+    $category.value = '';
+    $searchClear.classList.remove('visible');
+    state.q        = '';
+    state.category = '';
+    state.nextPage = null;
+    state.history  = [];
+    updateQueryBar();
+    fetchNews(null);
+  });
+
+  $gridBtn.addEventListener('click', function() {
+    $gridBtn.classList.add('active');
+    $listBtn.classList.remove('active');
+    document.getElementById('mainContent').classList.remove('list-view');
+    $container.className = 'grid';
+  });
+
+  $listBtn.addEventListener('click', function() {
+    $listBtn.classList.add('active');
+    $gridBtn.classList.remove('active');
+    document.getElementById('mainContent').classList.add('list-view');
+    $container.className = 'grid';
+  });
+
+  /* ── Modal ─────────────────────────────────────────────────────── */
+  function openModal(item) {
+    document.getElementById('modalTitle').textContent = item.title;
+
+    var img = document.getElementById('modalImage');
+    if (item.image_url) {
+      img.src = item.image_url;
+      img.style.display = 'block';
+      img.onerror = function() { img.style.display = 'none'; };
+    } else {
+      img.style.display = 'none';
+    }
+
+    var cats = (item.category || []).map(function(c) {
+      return '<span class="keyword-tag">' + escHtml(c) + '</span>';
+    }).join(' ');
+
+    document.getElementById('modalMeta').innerHTML =
+      '<span class="source-tag">' + escHtml(item.source_id || item.source_name || '') + '</span>' +
+      '<span class="card-date">🗓 ' + fmtDate(item.pubDate) + '</span>' +
+      (item.creator && item.creator.length
+        ? '<span class="card-date">✍️ ' + escHtml([].concat(item.creator).join(', ')) + '</span>'
+        : '') +
+      (cats ? cats : '');
+
+    document.getElementById('modalDesc').textContent =
+      item.content || item.description || 'No description available.';
+
+    document.getElementById('modalActions').innerHTML = item.link
+      ? '<a href="' + escHtml(item.link) + '" target="_blank" rel="noopener" class="btn btn-primary">Read Full Article ↗</a>'
+      : '';
+
+    $overlay.classList.add('open');
+  }
+
+  document.getElementById('modalClose').addEventListener('click', function() {
+    $overlay.classList.remove('open');
+  });
+  $overlay.addEventListener('click', function(e) {
+    if (e.target === $overlay) $overlay.classList.remove('open');
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') $overlay.classList.remove('open');
+  });
+
+  /* ── Boot ──────────────────────────────────────────────────────── */
+  buildSidebar();
+  fetchNews(null);   // loads hindustantimes.com by default
+</script>
+</body>
+</html>

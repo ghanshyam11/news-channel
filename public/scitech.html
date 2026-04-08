@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Science &amp; Technology — NewsHub</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+      --accent: #6c63ff; --accent2: #00d2c8;
+      --text: #e8eaf6; --muted: #8892b0; --border: #2d3155; --radius: 12px;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .page-hero {
+      background: linear-gradient(135deg, #12102a 0%, #0f1117 60%, #0d1f1f 100%);
+      padding: 52px 40px 44px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 500px 250px at 50% 60%, rgba(108,99,255,.13) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .icon { font-size: 3rem; margin-bottom: 12px; }
+    .page-hero h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+    .page-hero h2 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-hero p { font-size: .95rem; color: var(--muted); max-width: 520px; margin: 0 auto 24px; line-height: 1.7; }
+    .btn { padding: 10px 22px; border-radius: var(--radius); font-size: .88rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-primary:hover { opacity: .87; transform: translateY(-2px); }
+    .coming-soon {
+      max-width: 520px;
+      margin: 40px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .coming-soon h3 { font-size: 1rem; margin-bottom: 8px; }
+    .coming-soon p { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+    .archive-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 18px;
+      background: rgba(0,210,200,.1);
+      border: 1px solid rgba(0,210,200,.3);
+      color: var(--accent2);
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: .84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .archive-link:hover { background: rgba(0,210,200,.18); }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="icon">🔬</div>
+    <h2><span>Science &amp; Technology</span></h2>
+    <p>Cutting-edge discoveries, breakthroughs in AI, space exploration, biotechnology, and more — updated daily from global science publishers.</p>
+  </div>
+  <div class="coming-soon">
+    <h3>Live feed coming soon</h3>
+    <p>The live Science &amp; Technology news feed is being integrated. In the meantime, explore our comprehensive <strong>2021 historical archive</strong> with thousands of science articles from top global sources.</p>
+    <div class="archive-link" onclick="parent.navigate('scitech_2021.html','SciTech')">
+      🗂️ Open 2021 Historical Science Archive
+    </div>
+  </div>
+</body>
+</html>
